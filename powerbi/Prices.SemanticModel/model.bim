@@ -1,0 +1,317 @@
+{
+  "name": "Prices",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "ru-RU",
+    "sourceQueryCulture": "ru-RU",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "ФайлКотировок",
+        "kind": "m",
+        "expression": "\"\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "Котировки",
+        "columns": [
+          {
+            "name": "Тикер",
+            "sourceColumn": "Тикер",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Дата",
+            "sourceColumn": "Дата",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "dd.MM.yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "Цена",
+            "sourceColumn": "Цена",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Открытие",
+            "sourceColumn": "Открытие",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Минимум",
+            "sourceColumn": "Минимум",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Максимум",
+            "sourceColumn": "Максимум",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Изменение",
+            "sourceColumn": "Изменение",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "+#,0.00;-#,0.00;0.00"
+          },
+          {
+            "name": "За день",
+            "sourceColumn": "За день",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "+0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Активен",
+            "sourceColumn": "Активен",
+            "dataType": "boolean",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Получено",
+            "sourceColumn": "Получено",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "dd.MM.yyyy HH:mm"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Цена алюминия",
+            "expression": [
+              "CALCULATE(MAX('Котировки'[Цена]), 'Котировки'[Тикер] = \"MAL3\")"
+            ],
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Цена]), \"#,0.00\", \"ru-RU\") & \"  USD/т\""
+            ]
+          },
+          {
+            "name": "День · Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Дата]), \"dd.MM.yyyy\")"
+            ]
+          },
+          {
+            "name": "Динамика · Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Изменение]), \"+#,0.00;-#,0.00;0.00\", \"ru-RU\") & \"   (\" & FORMAT(MAXX(t, 'Котировки'[За день]), \"+0.00%;-0.00%;0.00%\", \"ru-RU\") & \")\""
+            ]
+          },
+          {
+            "name": "Цвет · Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN SWITCH(TRUE(), MAXX(t, 'Котировки'[Изменение]) > 0, \"#087653\", MAXX(t, 'Котировки'[Изменение]) < 0, \"#B23540\", \"#445566\")"
+            ]
+          },
+          {
+            "name": "Открытие · Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Открытие]), \"#,0.00\", \"ru-RU\")"
+            ]
+          },
+          {
+            "name": "Минимум · Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Минимум]), \"#,0.00\", \"ru-RU\")"
+            ]
+          },
+          {
+            "name": "Максимум · Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Максимум]), \"#,0.00\", \"ru-RU\")"
+            ]
+          },
+          {
+            "name": "Проверка · Алюминий",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\"), 'Котировки'[Дата], DESC)",
+              "RETURN  \"Проверено \" & FORMAT(MAXX(t, 'Котировки'[Получено]), \"dd.MM.yyyy HH:mm\") & \" UTC\""
+            ]
+          },
+          {
+            "name": "ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Цена]), \"#,0.00\", \"ru-RU\") & \"  CNY/т\""
+            ]
+          },
+          {
+            "name": "День · ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Дата]), \"dd.MM.yyyy\")"
+            ]
+          },
+          {
+            "name": "Динамика · ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Изменение]), \"+#,0.00;-#,0.00;0.00\", \"ru-RU\") & \"   (\" & FORMAT(MAXX(t, 'Котировки'[За день]), \"+0.00%;-0.00%;0.00%\", \"ru-RU\") & \")\""
+            ]
+          },
+          {
+            "name": "Цвет · ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN SWITCH(TRUE(), MAXX(t, 'Котировки'[Изменение]) > 0, \"#087653\", MAXX(t, 'Котировки'[Изменение]) < 0, \"#B23540\", \"#445566\")"
+            ]
+          },
+          {
+            "name": "Открытие · ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Открытие]), \"#,0.00\", \"ru-RU\")"
+            ]
+          },
+          {
+            "name": "Минимум · ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Минимум]), \"#,0.00\", \"ru-RU\")"
+            ]
+          },
+          {
+            "name": "Максимум · ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN FORMAT(MAXX(t, 'Котировки'[Максимум]), \"#,0.00\", \"ru-RU\")"
+            ]
+          },
+          {
+            "name": "Проверка · ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN  \"Проверено \" & FORMAT(MAXX(t, 'Котировки'[Получено]), \"dd.MM.yyyy HH:mm\") & \" UTC\""
+            ]
+          },
+          {
+            "name": "Статус ПВХ",
+            "expression": [
+              "VAR t = TOPN(1, FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\"), 'Котировки'[Дата], DESC)",
+              "RETURN IF(COUNTROWS(FILTER(t, 'Котировки'[Активен] = TRUE())) > 0, \"Последняя котировка\", \"Архивная котировка\")"
+            ]
+          },
+          {
+            "name": "Пояснение",
+            "expression": [
+              "IF([Статус ПВХ] = \"Архивная котировка\", \"После \" & [День · ПВХ] & \" новых цен по DPVc1 нет.\", \"Изменение к предыдущей торговой сессии.\")"
+            ]
+          },
+          {
+            "name": "Период",
+            "expression": [
+              "VAR t = FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\")",
+              "RETURN FORMAT(MINX(t, 'Котировки'[Дата]), \"dd.MM.yyyy\") & \"   —   \" & FORMAT(MAXX(t, 'Котировки'[Дата]), \"dd.MM.yyyy\")"
+            ]
+          },
+          {
+            "name": "Изменение за период",
+            "expression": [
+              "VAR t = FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\")",
+              "VAR startPrice = MAXX(TOPN(1,t,'Котировки'[Дата],ASC),'Котировки'[Цена])",
+              "VAR endPrice = MAXX(TOPN(1,t,'Котировки'[Дата],DESC),'Котировки'[Цена])",
+              "RETURN IF(COUNTROWS(t) < 2, \"Одна сессия\", \"За период   \" & FORMAT(DIVIDE(endPrice-startPrice,startPrice), \"+0.00%;-0.00%;0.00%\", \"ru-RU\"))"
+            ]
+          },
+          {
+            "name": "Скачать Excel",
+            "expression": [
+              "\"https://utkirovadugofur-dot.github.io/materials-powerbi/#v1_\" &",
+              "CONCATENATEX(ALL('Котировки'),",
+              "    IF('Котировки'[Тикер]=\"MAL3\",\"a\",\"p\") &",
+              "    FORMAT(INT('Котировки'[Дата]),\"0\") & \".\" &",
+              "    FORMAT(ROUND('Котировки'[Цена] * 100,0),\"0\") & \".\" &",
+              "    FORMAT(ROUND('Котировки'[Открытие] * 100,0),\"0\") & \".\" &",
+              "    FORMAT(ROUND('Котировки'[Минимум] * 100,0),\"0\") & \".\" &",
+              "    FORMAT(ROUND('Котировки'[Максимум] * 100,0),\"0\") & \".\" &",
+              "    FORMAT(ROUND('Котировки'[Изменение] * 100,0),\"0\") & \".\" &",
+              "    FORMAT(ROUND('Котировки'[За день]*10000,0),\"0\") & \".\" &",
+              "    IF('Котировки'[Активен], \"1\", \"0\") & \".\" &",
+              "    FORMAT(DATEDIFF(DATE(2020,1,1),'Котировки'[Получено],MINUTE),\"0\"),",
+              "    \"_\", 'Котировки'[Тикер], DESC, 'Котировки'[Дата], DESC)"
+            ],
+            "dataCategory": "WebUrl"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Котировки",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Файл = if Text.Trim(ФайлКотировок) = \"\" then error \"Укажите путь к quotes.json или запустите Загрузить.cmd\" else ФайлКотировок,",
+                "    Данные = Table.FromRecords(Json.Document(File.Contents(Файл))),",
+                "    Названия = Table.RenameColumns(Данные, {",
+                "        {\"ticker\", \"Тикер\"}, {\"date\", \"Дата\"}, {\"price\", \"Цена\"}, {\"open\", \"Открытие\"},",
+                "        {\"low\", \"Минимум\"}, {\"high\", \"Максимум\"}, {\"change\", \"Изменение\"},",
+                "        {\"pct\", \"За день\"}, {\"active\", \"Активен\"}, {\"fetched\", \"Получено\"}",
+                "    }),",
+                "    Типы = Table.TransformColumnTypes(Названия, {",
+                "        {\"Тикер\", type text}, {\"Дата\", type date}, {\"Цена\", type number},",
+                "        {\"Открытие\", type number}, {\"Минимум\", type number}, {\"Максимум\", type number},",
+                "        {\"Изменение\", type number}, {\"За день\", type number}, {\"Активен\", type logical},",
+                "        {\"Получено\", type datetimezone}",
+                "    }, \"en-US\"),",
+                "    Результат = Table.TransformColumns(Типы, {",
+                "        {\"За день\", each _ / 100, Percentage.Type},",
+                "        {\"Получено\", each DateTimeZone.RemoveZone(DateTimeZone.ToUtc(_)), type datetime}",
+                "    })",
+                "in",
+                "    Результат"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"ФайлКотировок\",\"Котировки\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

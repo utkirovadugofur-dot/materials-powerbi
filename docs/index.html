@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Алюминий и ПВХ · Котировки в Power BI</title>
+<style>
+  :root{color-scheme:light;--ink:#112e47;--muted:#4e6372;--green:#096850;--blue:#165e95}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f8f9;color:var(--ink);font:17px/1.55 "Segoe UI",sans-serif}
+  main{width:min(92%,900px);margin:clamp(26px,8vh,100px) auto 32px}
+  header,footer,.actions{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  header{padding-bottom:15px;border-bottom:2px solid var(--ink);font-weight:600}
+  footer{margin-top:44px;padding-top:17px;border-top:1px solid #becad3;font-size:14px;color:var(--muted)}
+  a{color:var(--blue);text-underline-offset:4px}
+  h1{font:normal clamp(40px,7vw,78px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:40px 0 12px}
+  p{max-width:730px;margin:10px 0 15px;color:var(--muted)}
+  .actions{justify-content:start;gap:24px;margin:27px 0}
+  .primary{background:var(--green);color:white;border-radius:5px;padding:13px 22px;font-weight:600;text-decoration:none}
+  .primary:hover{background:#054733}
+  .numbers{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:36px 0}
+  article{border-top:4px solid var(--blue);padding-top:12px}
+  article+article{border-color:#ac652b}
+  h2{margin:0;font-size:17px;font-weight:600}
+  strong{font:600 clamp(22px,4vw,38px)/1.6 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+  small{display:block;color:var(--muted);font-size:15px}
+  #status{color:#90490e} [hidden]{display:none!important}
+  @media(max-width:600px){.numbers{grid-template-columns:1fr} .actions{gap:15px} body{font-size:16px}}
+</style>
+<main>
+  <header><span>Котировки сырья</span><a href="https://github.com/utkirovadugofur-dot/materials-powerbi">Проект на GitHub</a></header>
+  <h1>Алюминий и ПВХ</h1>
+  <div id="start">
+    <p>Отчёт Power BI показывает последние цены за тонну, изменение за день и историю торгов. Для ПВХ по контракту DPVc1 доступна архивная котировка.</p>
+    <div class="actions">
+      <a class="primary" href="https://github.com/utkirovadugofur-dot/materials-powerbi/archive/refs/heads/main.zip">Скачать проект Power BI</a>
+      <a href="https://github.com/utkirovadugofur-dot/materials-powerbi#readme">Как запустить</a>
+    </div>
+    <p>Для выгрузки откройте отчёт в Power BI Desktop. Удерживая Ctrl, нажмите «Скачать Excel».</p>
+  </div>
+  <div id="export" hidden>
+    <p>Данные из отчёта Power BI. Файл Excel собирается в браузере.</p>
+    <div class="numbers" id="prices"></div>
+    <div class="actions">
+      <a class="primary" id="download" download="Котировки.xlsx">Скачать Excel</a>
+      <span id="count"></span>
+    </div>
+    <p>Если загрузка не началась автоматически, нажмите «Скачать Excel».</p>
+  </div>
+  <p id="status" role="status"></p>
+  <footer><span>Источники на Investing.com</span><a href="https://www.investing.com/commodities/aluminum">Алюминий · MAL3</a><a href="https://www.investing.com/commodities/pvc-com-futures">ПВХ · DPVc1</a></footer>
+</main>
+<script type="module" src="./page.mjs"></script>
+</html>

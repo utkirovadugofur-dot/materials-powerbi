@@ -1,0 +1,7 @@
+/.local/
+/input/
+**/.pbi/
+*.pbix
+__pycache__/
+*.pyc
+*.tmp
