@@ -268,6 +268,99 @@
               "    \"_\", 'Котировки'[Тикер], DESC, 'Котировки'[Дата], DESC)"
             ],
             "dataCategory": "WebUrl"
+          },
+          {
+            "name": "Алюминий за период",
+            "expression": [
+              "VAR prices = FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\")",
+              "VAR n = COUNTROWS(prices)",
+              "VAR lastPrice = MAXX(TOPN(1, prices, 'Котировки'[Дата], DESC), 'Котировки'[Цена])",
+              "",
+              "VAR firstPrice = MAXX(TOPN(1, prices, 'Котировки'[Дата], ASC), 'Котировки'[Цена])",
+              "VAR variation = DIVIDE(lastPrice - firstPrice, firstPrice)",
+              "VAR daysLabel = SWITCH(TRUE(), n = 21, \" торговый день\", n IN {2,3,4,22,23,24}, \" торговых дня\", \" торговых дней\")",
+              "VAR spanLabel = \" за \" & FORMAT(n, \"0\") & daysLabel",
+              "RETURN SWITCH(TRUE(),",
+              "    n < 2, \"Для оценки динамики алюминия мало данных\",",
+              "    lastPrice = firstPrice, \"Цена алюминия не изменилась\" & spanLabel,",
+              "    \"Алюминий \" & IF(variation < 0, \"подешевел\", \"подорожал\") &",
+              "        \" на \" & FORMAT(ABS(variation), \"0.00%\", \"ru-RU\") & spanLabel)"
+            ],
+            "displayFolder": "Выводы"
+          },
+          {
+            "name": "Последние сессии",
+            "expression": [
+              "VAR prices = FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"MAL3\")",
+              "VAR n = COUNTROWS(prices)",
+              "VAR lastPrice = MAXX(TOPN(1, prices, 'Котировки'[Дата], DESC), 'Котировки'[Цена])",
+              "",
+              "VAR latestDay = MAXX(prices, 'Котировки'[Дата])",
+              "VAR steps = ADDCOLUMNS(prices, \"@before\",",
+              "    VAR currentDay = 'Котировки'[Дата]",
+              "    RETURN MAXX(TOPN(1, FILTER(prices, 'Котировки'[Дата] < currentDay), 'Котировки'[Дата], DESC), 'Котировки'[Цена]))",
+              "VAR priorPrice = MAXX(FILTER(steps, 'Котировки'[Дата] = latestDay), [@before])",
+              "VAR direction = SIGN(lastPrice - priorPrice)",
+              "VAR baseDate = MAXX(FILTER(steps,",
+              "    ISBLANK([@before]) || SIGN('Котировки'[Цена] - [@before]) <> direction), 'Котировки'[Дата])",
+              "VAR basePrice = MAXX(FILTER(prices, 'Котировки'[Дата] = baseDate), 'Котировки'[Цена])",
+              "VAR daysCount = COUNTROWS(FILTER(prices, 'Котировки'[Дата] > baseDate))",
+              "VAR daysText = SWITCH(TRUE(),",
+              "    daysCount = 1, \"За последнюю сессию\",",
+              "    daysCount = 21, \"За последнюю 21 сессию\",",
+              "    daysCount IN {2,3,4,22,23,24}, \"За последние \" & daysCount & \" сессии\",",
+              "    \"За последние \" & daysCount & \" сессий\")",
+              "VAR movement = FORMAT(ABS(DIVIDE(lastPrice - basePrice, basePrice)), \"0.00%\", \"ru-RU\")",
+              "VAR extreme = SWITCH(TRUE(),",
+              "    direction < 0 && lastPrice = MINX(prices, 'Котировки'[Цена]), \" и достигла минимума за период\",",
+              "    direction > 0 && lastPrice = MAXX(prices, 'Котировки'[Цена]), \" и достигла максимума за период\", \"\")",
+              "RETURN SWITCH(TRUE(),",
+              "    n < 2, \"Для сравнения нужны цены хотя бы за два дня.\",",
+              "    direction = 0, \"Последняя цена совпала с предыдущим закрытием.\",",
+              "    daysCount = n - 1 && n > 2, IF(direction < 0, \"Цена снижалась\", \"Цена росла\") & \" каждую сессию с начала периода.\",",
+              "    daysText & \" цена \" & IF(direction < 0, \"упала\", \"выросла\") & \" на \" & movement & extreme & \".\")"
+            ],
+            "displayFolder": "Выводы"
+          },
+          {
+            "name": "Динамика ПВХ",
+            "expression": [
+              "VAR alDays = CALCULATETABLE(VALUES('Котировки'[Дата]), REMOVEFILTERS('Котировки'), 'Котировки'[Тикер] = \"MAL3\")",
+              "VAR pvcDays = CALCULATETABLE(VALUES('Котировки'[Дата]), REMOVEFILTERS('Котировки'), 'Котировки'[Тикер] = \"DPVc1\")",
+              "VAR commonDays = INTERSECT(alDays, pvcDays)",
+              "VAR n = COUNTROWS(commonDays)",
+              "VAR dayOne = MINX(commonDays, 'Котировки'[Дата])",
+              "VAR dayLast = MAXX(commonDays, 'Котировки'[Дата])",
+              "",
+              "VAR pvcPrices = FILTER(ALL('Котировки'), 'Котировки'[Тикер] = \"DPVc1\")",
+              "VAR firstPVC = MAXX(FILTER(pvcPrices, 'Котировки'[Дата] = dayOne), 'Котировки'[Цена])",
+              "VAR lastPVC = MAXX(FILTER(pvcPrices, 'Котировки'[Дата] = dayLast), 'Котировки'[Цена])",
+              "VAR p = DIVIDE(lastPVC - firstPVC, firstPVC)",
+              "RETURN SWITCH(TRUE(),",
+              "    COUNTROWS(pvcDays) > 0 && MAXX(pvcDays, 'Котировки'[Дата]) < MINX(alDays, 'Котировки'[Дата]), \"За этот период нет котировок ПВХ\",",
+              "    n < 2, \"Данных для сравнения недостаточно\",",
+              "    lastPVC = firstPVC, \"Цена ПВХ не изменилась\",",
+              "    \"ПВХ \" & IF(p < 0, \"подешевел\", \"подорожал\") & \" на \" & FORMAT(ABS(p), \"0.00%\", \"ru-RU\"))"
+            ],
+            "displayFolder": "Выводы"
+          },
+          {
+            "name": "Сопоставимость цен",
+            "expression": [
+              "VAR alDays = CALCULATETABLE(VALUES('Котировки'[Дата]), REMOVEFILTERS('Котировки'), 'Котировки'[Тикер] = \"MAL3\")",
+              "VAR pvcDays = CALCULATETABLE(VALUES('Котировки'[Дата]), REMOVEFILTERS('Котировки'), 'Котировки'[Тикер] = \"DPVc1\")",
+              "VAR commonDays = INTERSECT(alDays, pvcDays)",
+              "VAR n = COUNTROWS(commonDays)",
+              "VAR dayOne = MINX(commonDays, 'Котировки'[Дата])",
+              "VAR dayLast = MAXX(commonDays, 'Котировки'[Дата])",
+              "",
+              "RETURN SWITCH(TRUE(),",
+              "    n = 1, \"У двух материалов только одна общая дата.\",",
+              "    n < 2 && [Статус ПВХ] = \"Архивная котировка\", \"Для сравнения нужен действующий контракт.\",",
+              "    n < 2, \"У двух материалов нет общих дат торгов.\",",
+              "    \"Период сравнения с \" & FORMAT(dayOne, \"dd.MM.yyyy\") & \" по \" & FORMAT(dayLast, \"dd.MM.yyyy\") & \".\")"
+            ],
+            "displayFolder": "Выводы"
           }
         ],
         "partitions": [
